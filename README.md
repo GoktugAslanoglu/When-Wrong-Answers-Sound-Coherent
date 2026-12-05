@@ -6,7 +6,7 @@ When a model is instructed to defend its own earlier answer, an evaluator can ra
 
 ## Extended preprint
 
-*When Benchmark-Incorrect Answers Sound Coherent: How LLM Judges Score Answer-Conditioned Justifications* extends the INLG 2026 non-archival version. It rescored the same 300 archived explanations from 150 distinct abductive items in six passes with two pinned judges. Among 110 defenses of benchmark-incorrect answers, blind GPT-4o pass 1 rated 64 highly and blind GPT-5.1 rated 17 highly. Among 40 defenses of benchmark-correct answers, the counts were 35 and 32, respectively. During three blind GPT-4o passes, 33 of the 110 benchmark-incorrect defenses scored high in at least one run and below .8 in another.
+*When Wrong Answers Sound Coherent: Evaluating Answer-Conditioned Explanatory Generation in LLMs* extends the INLG 2026 non-archival version. It rescored the same 300 archived explanations from 150 distinct abductive items in six passes with two pinned judges. Among 110 defenses of benchmark-incorrect answers, blind GPT-4o pass 1 rated 64 highly and blind GPT-5.1 rated 17 highly. Among 40 defenses of benchmark-correct answers, the counts were 35 and 32, respectively. During three blind GPT-4o passes, 33 of the 110 benchmark-incorrect defenses scored high in at least one run and below .8 in another.
 
 The derived original scores, audit scores, judge templates, parser diagnostics and offline scripts are available together. [Extended preprint reproduction](preprint-reproduction/)
 

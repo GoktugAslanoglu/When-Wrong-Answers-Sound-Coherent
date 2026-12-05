@@ -1,6 +1,6 @@
 # Extended preprint reproduction
 
-**When Benchmark-Incorrect Answers Sound Coherent: How LLM Judges Score Answer-Conditioned Justifications**
+**When Wrong Answers Sound Coherent: Evaluating Answer-Conditioned Explanatory Generation in LLMs**
 
 Göktuğ Aslanoğlu and Viswanadh Vadlamani
 
