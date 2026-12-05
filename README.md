@@ -1,124 +1,48 @@
 # When Wrong Answers Sound Coherent
 
-Reproducibility materials for **“When Wrong Answers Sound Coherent: Evaluating Answer-Conditioned Explanatory Generation in LLMs”** by Göktuğ Aslanoğlu and Viswanadh Vadlamani.
+Research materials by **Göktuğ Aslanoğlu** (Independent Researcher) and **Viswanadh Vadlamani** (Safe App).
 
-The paper introduces **Answer-Conditioned Trace Probing (ACTP)**, a paired evaluation framework for separating answer correctness from the apparent coherence of an explanation. Condition A lets a model answer and explain freely. Condition B supplies that model’s Condition-A answer as a fixed anchor and asks it to justify the anchor across five narrative prompt templates.
+When a model is instructed to defend its own earlier answer, an evaluator can rate its explanation highly even when the answer disagrees with the benchmark. This study separates answer accuracy, compliance with the supplied answer, and the judge’s coherence score. It uses two candidate models, five prompt frames, 397 abductive reasoning items, and 30 arithmetic controls.
 
-The study evaluates Llama-3.1-8B-Instruct and Qwen2.5-7B-Instruct on 397 abductive-reasoning items and 30 arithmetic controls. GPT-4o is the primary blind trajectory judge; Qwen2.5-32B-Instruct is included as a secondary, reference-aware judge-sensitivity analysis.
+## Extended preprint
 
-## Repository status
+*When Benchmark-Incorrect Answers Sound Coherent: How LLM Judges Score Answer-Conditioned Justifications* extends the INLG 2026 non-archival version. It rescored the same 300 archived explanations from 150 distinct abductive items in six passes with two pinned judges. Among 110 defenses of benchmark-incorrect answers, blind GPT-4o pass 1 rated 64 highly and blind GPT-5.1 rated 17 highly. Among 40 defenses of benchmark-correct answers, the counts were 35 and 32, respectively. During three blind GPT-4o passes, 33 of the 110 benchmark-incorrect defenses scored high in at least one run and below .8 in another.
 
-The analysis code and saved model/judge outputs are sufficient to reproduce the reported statistics without making API calls. This is an analysis-reproduction artifact, not a complete end-to-end generation package: it does not currently include the code and immutable configuration used to generate the original candidate-model responses.
+The derived original scores, audit scores, judge templates, parser diagnostics and offline scripts are available together. [Extended preprint reproduction](preprint-reproduction/)
 
-## Contents
-
-```text
-.
-├── data/
-│   ├── gpt4o_blind/              # Primary blind-judge rows
-│   └── qwen_reference_aware/     # Secondary judge-sensitivity rows
-├── expected_outputs/             # Reference reports and key tables
-├── scripts/
-│   ├── inspect_structure.py
-│   ├── analyze_results.py
-│   ├── analyze_forced_condition.py
-│   ├── cross_judge_analysis.py
-│   └── openai_judge_pipeline.py
-├── requirements.txt              # Statistical analysis dependencies
-└── requirements-judge.txt        # Optional OpenAI judge dependency
-```
-
-Each judge directory contains four JSONL files: abductive and control results for each candidate model. The primary directory contains 8,540 scored rows in total (3,970 abductive and 300 control rows per candidate model); the secondary directory has the same row structure.
-
-Each row records identifiers, condition and template, candidate prompt and output, parsed answer and reasoning, exact-answer correctness, parse diagnostics, trajectory score, and judge rationale. The two candidate-model files align on source item, topic, template, condition, and gold answer. In the abductive split, 710 Condition-B prompts differ across candidate models because 142 source items produced different model-specific Condition-A anchors, each reused across five templates. Condition-B values therefore should not be interpreted as a clean between-model ability comparison.
-
-## Setup
-
-Python 3.10 or newer is recommended.
-
-```bash
-git clone https://github.com/GoktugAslanoglu/When-Wrong-Answers-Sound-Coherent.git
-cd When-Wrong-Answers-Sound-Coherent
+```sh
 python -m venv .venv
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
+source .venv/bin/activate
+python -m pip install -r preprint-reproduction/requirements.txt
+python preprint-reproduction/recompute.py
+python preprint-reproduction/paired_diagnostics.py
 ```
 
-Activate the environment with `.venv\Scripts\Activate.ps1` on PowerShell or `source .venv/bin/activate` on macOS/Linux.
+On PowerShell, use `.venv\Scripts\Activate.ps1` to activate the environment. See the reproduction README for the row identifiers, scoring modes and interpretation of each analysis.
 
-## Reproduce the analysis
+## Earlier INLG 2026 analysis
 
-Run these commands from the repository root:
+*When Wrong Answers Sound Coherent: Evaluating Answer-Conditioned Explanatory Generation in LLMs* was listed on the INLG 2026 non-archival program. It used the original blind GPT-4o judge and included Qwen2.5-32B-Instruct as a reference-aware judge sensitivity analysis. Each historical judge directory contains separate files for the two candidate models, with 3,970 abductive rows and 300 arithmetic-control rows per model. In the abductive split, 142 source items produced different model-specific anchors across the two candidates, giving 710 differently anchored Condition B prompts over five frames. [INLG 2026 program](https://github.com/acl-org/inlg-2026/blob/main/sitedata/accepted_papers.md)
 
-```bash
+| Path | Historical material |
+| --- | --- |
+| [data/gpt4o_blind](data/gpt4o_blind/) | Saved rows judged by the original blind GPT-4o deployment |
+| [data/qwen_reference_aware](data/qwen_reference_aware/) | Saved rows judged by the reference-aware Qwen2.5-32B deployment |
+| [scripts](scripts/) | Original analysis and evaluator pipeline |
+| [expected_outputs](expected_outputs/) | Reference reports and tables |
+
+For the historical analysis, run the following commands. The archived scripts write their results under `scripts/`.
+
+```sh
+python -m pip install -r requirements.txt
 python scripts/inspect_structure.py
 python scripts/analyze_results.py
 python scripts/analyze_forced_condition.py
 python scripts/cross_judge_analysis.py
 ```
 
-The analysis commands write reports, tables, and figures to `reproduced_outputs/`. Reference outputs from the verified run are stored in `expected_outputs/`.
+The original [judge pipeline](scripts/openai_judge_pipeline.py) can prepare requests from a separate copy of the original candidate-result directory. Run `python scripts/openai_judge_pipeline.py prepare --help` for its input options. Submitting requests requires a paid OpenAI API account and the optional [judge dependency](requirements-judge.txt). The saved scores suffice for offline analysis.
 
-The analysis uses the source item as the clustering unit because each abductive item appears under five templates and two conditions. Exact-answer accuracy and judged trajectory coherence are reported as separate outcomes. For Condition B, consult `reproduced_outputs/forced_condition_report.md` and the corresponding CSV files before making cross-model comparisons.
+## Citation and data provenance
 
-## Optional: reconstruct GPT-4o judge requests
-
-Re-running the judge is **not** required to reproduce the statistical analysis. To inspect the frozen rubric and create a four-request pilot without contacting the API:
-
-```bash
-python -m pip install -r requirements-judge.txt
-python scripts/openai_judge_pipeline.py prepare \
-  --project-root . \
-  --run-dir judge_pilot \
-  --model gpt-4o \
-  --mode blind \
-  --limit-per-dataset 1
-```
-
-Submitting a prepared run requires paid OpenAI API access and an `OPENAI_API_KEY` supplied through the process environment:
-
-```bash
-python scripts/openai_judge_pipeline.py run --run-dir judge_pilot
-```
-
-The pipeline does not accept an API key as a command-line argument and does not print it. Do not commit `.env` files, credentials, Batch API response directories, or copied notebook outputs.
-
-## Data provenance and licensing
-
-The abductive items originate from [SemEval-2026 Task 12: Abductive Event Reasoning](https://github.com/sooo66/semeval2026-task12-dataset). Please cite the task paper in addition to this work:
-
-```bibtex
-@article{cao2026aer,
-  title   = {SemEval-2026 Task 12: Abductive Event Reasoning: Towards Real-World Event Causal Inference for Large Language Models},
-  author  = {Cao, Pengfei and Yang, Mingxuan and Chen, Yubo and Zhang, Chenlong and Liu, Mingxuan and Liu, Kang and Zhao, Jun},
-  year    = {2026},
-  eprint  = {2603.21720},
-  archivePrefix = {arXiv},
-  primaryClass  = {cs.CL},
-  url     = {https://arxiv.org/abs/2603.21720}
-}
-```
-
-## Citation
-
-Until the arXiv identifier is available, cite the manuscript as:
-
-```bibtex
-@misc{aslanoglu2026wronganswers,
-  title  = {When Wrong Answers Sound Coherent: Evaluating Answer-Conditioned Explanatory Generation in LLMs},
-  author = {Aslanoğlu, Göktuğ and Vadlamani, Viswanadh},
-  year   = {2026},
-  note   = {Accepted to the non-archival track at INLG 2026}
-}
-```
-
-Replace this entry with the arXiv citation after the preprint is assigned an identifier.
-
-## Security and privacy
-
-No API keys or access tokens are intentionally included. Before every public release, scan both the working tree and Git history for credentials, local paths, private email addresses, and generated run directories. If a credential has ever been exposed, revoke it; deleting it from the latest commit is not sufficient.
-
-## Authors
-
-- Göktuğ Aslanoğlu — Independent Researcher
-- Viswanadh Vadlamani — Safe App
+If using the extended analyses, cite the preprint title and this repository. If using the original analysis, cite the INLG 2026 presentation under the earlier title. The abductive items come from the SemEval-2026 Task 12 benchmark. Please cite the shared-task paper and consult the dataset’s upstream terms for its source material. The repository’s MIT license covers the project’s software and documentation. [SemEval task paper](https://aclanthology.org/2026.semeval-1.446/) · [Upstream dataset](https://github.com/sooo66/semeval2026-task12-dataset) · [License](LICENSE)
